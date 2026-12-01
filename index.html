@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Перекуп OLX</title>
+<style>
+body{margin:0;background:#f6f7f9;color:#1d2330;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){body{background:#14171d;color:#e7eaf0}}
+#pk-gate{max-width:360px;margin:15vh auto 0;padding:0 16px}
+#pk-gate h1{font-size:20px;margin:0 0 10px}
+#pk-gate p{margin:0 0 14px;color:#6b7280;font-size:13px}
+#pk-gate form{display:grid;gap:10px}
+#pk-gate input,#pk-gate button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #cbd0d8}
+#pk-gate input{background:#fff;color:#1d2330}
+#pk-gate button{background:#2f6fd1;border-color:#2f6fd1;color:#fff;cursor:pointer}
+#pk-err{color:#b91c1c;font-size:13px;min-height:1.2em;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section id="pk-gate">
+  <h1>Перекуп OLX</h1>
+  <p>Введите пароль, который вам передали. Список зашифрован и открывается только с ним.</p>
+  <form id="pk-form">
+    <input id="pk-pass" type="password" autocomplete="current-password" required aria-label="Пароль">
+    <button type="submit">Открыть</button>
+    <p id="pk-err" role="alert"></p>
+  </form>
+</section>
+<script>
+(() => {
+  const store = {};
+  const listeners = [];
+  window.dash = {
+    data(id) { return store[id] || { status: 'loading', data: null, meta: [], message: '' }; },
+    onData(fn) { listeners.push(fn); fn(); },
+  };
+  window.pkUnlock = (payload) => {
+    store.deals = { status: 'ok', data: payload.deals.rows, meta: payload.deals.meta, message: '' };
+    store.analogs = { status: 'ok', data: payload.analogs.rows, meta: payload.analogs.meta, message: '' };
+    document.getElementById('pk-app').hidden = false;
+    document.getElementById('pk-gate').hidden = true;
+    listeners.forEach((fn) => fn());
+  };
+})();
+</script>
+<div id="pk-app" hidden>
+<style>
+.pk,.pk *{box-sizing:border-box}
+.pk{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#6b7280;--line:#e5e7eb;--ok:#15803d;--warn:#b45309;--err:#b91c1c;--accent:#2f6fd1;--ph:#e5e7eb;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;border-radius:12px;padding:20px 16px 40px;min-width:0}
+@media (prefers-color-scheme:dark){.pk{--bg:#14171d;--card:#1c2029;--text:#e7eaf0;--muted:#98a0ae;--line:#2b303b;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--accent:#7aa7ff;--ph:#2b303b}}
+[data-theme="dark"] .pk{--bg:#14171d;--card:#1c2029;--text:#e7eaf0;--muted:#98a0ae;--line:#2b303b;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--accent:#7aa7ff;--ph:#2b303b}
+[data-theme="light"] .pk{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#6b7280;--line:#e5e7eb;--ok:#15803d;--warn:#b45309;--err:#b91c1c;--accent:#2f6fd1;--ph:#e5e7eb}
+.pk h1{font-size:22px;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.pk .sub{color:var(--muted);margin:0 0 14px;font-size:13px}
+.pk .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.pk .chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+.pk .chip.on{border-color:var(--accent);color:var(--accent)}
+.pk a:focus-visible,.pk .chip:focus-visible,.pk summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pk .card{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.pk .ph{width:120px;height:90px;border-radius:8px;background:var(--ph);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;overflow:hidden}
+.pk .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pk .t{color:var(--text);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.pk a.t:hover{color:var(--accent)}
+.pk small{color:var(--muted);font-size:12.5px}
+.pk .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pk .b{font-size:12px;border-radius:6px;padding:2px 7px;border:1px solid var(--line);color:var(--muted)}
+.pk .b.ok{color:var(--ok);border-color:var(--ok)}
+.pk .b.warn{color:var(--warn);border-color:var(--warn)}
+.pk .b.err{color:var(--err);border-color:var(--err)}
+.pk .flags{margin:6px 0 0;font-size:13px;color:var(--warn)}
+.pk .why{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.pk .side{text-align:right;white-space:nowrap}
+.pk .side b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.pk .side .m{font-weight:700;color:var(--text)}
+.pk .empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.pk .note{margin-top:18px;color:var(--muted);font-size:12.5px}
+.pk .an{margin-top:8px;font-size:13px}
+.pk .an summary{cursor:pointer;color:var(--muted)}
+.pk .an ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.pk .an li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.pk .an img,.pk .an .np{width:64px;height:48px;object-fit:cover;border-radius:6px;background:var(--ph);display:block;flex:none}
+.pk .an .np{font-size:11px;color:var(--muted);text-align:center;line-height:48px}
+.pk .an b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pk .an a{flex:1 1 140px;min-width:0;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk .an small{white-space:nowrap}
+@media (max-width:640px){.pk .card{grid-template-columns:1fr}.pk .ph{width:100%;height:160px}.pk .side{text-align:left}}
+</style>
+<main class="pk">
+  <h1>Перекуп OLX</h1>
+  <p class="sub" id="pk-sub">Загружаю…</p>
+  <div class="bar">
+    <button class="chip on" type="button" data-f="interest" aria-pressed="true">Интересные</button>
+    <button class="chip" type="button" data-f="all" aria-pressed="false">Все найденные</button>
+    <button class="chip on" type="button" data-s="profit" aria-pressed="true">Сортировка: прибыль</button>
+    <button class="chip" type="button" data-s="pct" aria-pressed="false">Сортировка: наценка</button>
+  </div>
+  <div id="pk-list"></div>
+  <p class="note">Объявления OLX.ua, собираются автоматически. Прибыль = рекомендуемая цена − затраты. Затраты = цена объявления + Новая почта (до 2 кг 90 ₴, до 10 кг 135 ₴, до 30 кг 200 ₴). Рекомендуемая цена = медиана похожих объявлений − 5 %, округлено до 10 ₴. Наценка = прибыль ÷ затраты. Маржа от продажи = прибыль ÷ рекомендуемая цена. Наложенный платёж и комиссия площадки не учтены. «Интересные»: не ПК, не ноутбук и не аксессуар; не меньше 3 аналогов; риск не высокий; по фото нет подозрения на подделку; наценка не ниже порога (обычно 15 %). «Подлинный» — оценка по фото, не экспертиза: смотрите сами перед покупкой.</p>
+</main>
+<script>
+(() => {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (v) => (typeof v === 'number' ? Math.round(v).toLocaleString('ru-RU') + ' ₴' : '—');
+  const pct = (v) => (typeof v === 'number' ? Math.round(v * 100) + '%' : '—');
+  const dt = (iso) => (iso ? new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+  const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 6e4);
+    return m < 60 ? `${m} мин назад` : m < 1440 ? `${Math.round(m / 60)} ч назад` : `${Math.round(m / 1440)} дн назад`; };
+  const RISK = { low: ['низкий риск', 'ok'], medium: ['средний риск', 'warn'], high: ['высокий риск', 'err'] };
+  const PHOTO = { 'подлинный': 'ok', 'подозрение на подделку': 'err' };
+  const FORMULA = 'Прибыль = рекомендуемая цена − (цена + Новая почта). Наценка = прибыль ÷ (цена + Новая почта). Маржа от продажи = прибыль ÷ рекомендуемая цена. Рекомендуемая цена = медиана аналогов − 5 %, до 10 ₴.';
+  const webUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);      // only web links are clickable
+  const imgUrl = (u) => (typeof u === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(u) ? u : null);
+  const shortLink = (u) => { try { const x = new URL(u); const seg = x.pathname.split('/').filter(Boolean).pop() || ''; return x.host.replace(/^www\./, '') + '/…' + seg.slice(-20); } catch (e) { return String(u); } };
+
+  // Not one model: a whole PC, a laptop, a bundle of parts or an accessory. Their "median" mixes unlike things.
+  const word = (alts) => new RegExp('(?<![\\p{L}\\p{N}])(?:' + alts + ')(?![\\p{L}\\p{N}])', 'iu');
+  const NOT_ONE_MODEL = word([
+    'пк', 'pc', "комп['’]?ютер\\p{L}*", 'системн\\p{L}* блок\\p{L}*', 'сборк\\p{L}*', 'збірк\\p{L}*', 'ноутбук\\p{L}*',
+    'моноблок\\p{L}*', 'laptop', 'mini\\s?pc', 'mac\\s?mini', 'imac', 'thinkcentre', 'optiplex', 'elitedesk', 'prodesk',
+    'thinkpad', 'тушк\\p{L}*', 'опт\\s+платформ\\p{L}*', 'з\\s+процесор\\p{L}*', 'з\\s+відеокарт\\p{L}*',
+    'з\\s+видеокарт\\p{L}*', 'акумулятор\\p{L}*', 'аккумулятор\\p{L}*', 'батаре\\p{L}*', 'зарядн\\p{L}*',
+    'чохол\\p{L}*', 'чехол\\p{L}*', 'кабел\\p{L}*'].join('|'));
+
+  // Why a card is not in «Интересные»; '' when it is.
+  const reason = (t) => {
+    if (typeof t.margin_pct !== 'number') return 'нет расчёта';
+    if (NOT_ONE_MODEL.test(t.title || '')) return 'не одна модель: ПК, ноутбук или аксессуар';
+    if ((t.comps_n || 0) < 3) return 'меньше 3 аналогов: медиана ненадёжна';
+    if (t.risk === 'high') return 'высокий риск продавца';
+    if (t.photo_label === 'подозрение на подделку') return 'по фото подозрение на подделку';
+    if (t.margin_pct < (t.min_margin_pct ?? 0.15)) return 'наценка ниже порога';
+    return '';
+  };
+  const profit = (t) => (typeof t.margin_uah === 'number' ? t.margin_uah : -1e9);
+  const pctOf = (t) => (typeof t.margin_pct === 'number' ? t.margin_pct : -9);
+  const byProfit = (a, b) => profit(b) - profit(a) || pctOf(b) - pctOf(a);
+  const byPct = (a, b) => pctOf(b) - pctOf(a);
+  const openSet = new Set();   // analogs blocks the reader opened stay open when the data refreshes
+  let filter = 'interest', sortBy = 'profit';
+  const read = (id) => {
+    const r = dash.data(id) || {};
+    return { status: r.status, rows: Array.isArray(r.data) ? r.data : [], message: r.message || '', meta: Array.isArray(r.meta) ? r.meta : [] };
+  };
+
+  function analogsBlock(t, list) {
+    if (!list.length) return '';
+    const shown = t.comps_n ? `${list.length} из ${t.comps_n}` : `${list.length}`;
+    const items = list.map((a) => {
+      const href = webUrl(a.url), img = imgUrl(a.thumb);
+      return `<li>${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : '<span class="np">нет фото</span>'}
+        <b><span data-source="analogs" data-field="price_uah" data-row="${a.row}">${money(a.price_uah)}</span></b>
+        ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(shortLink(href))}</a>` : '<small>ссылка недоступна</small>'}
+        <small>${dt(a.seen)}</small></li>`;
+    }).join('');
+    return `<details class="an" data-k="${esc(t.url)}"${openSet.has(t.url) ? ' open' : ''}>
+      <summary>Ссылки на аналоги OLX: ${shown}</summary>
+      <ul>${items}</ul>
+    </details>`;
+  }
+
+  function card(t, i, list, why) {
+    const [rl, rc] = RISK[t.risk] || RISK.low;
+    const ok = typeof t.margin_pct === 'number' && t.margin_pct >= (t.min_margin_pct ?? 0.15);
+    const mc = typeof t.margin_pct !== 'number' ? '' : ok ? 'ok' : t.margin_pct >= 0 ? 'warn' : 'err';
+    const sale = typeof t.margin_uah === 'number' && t.rec_price_uah ? t.margin_uah / t.rec_price_uah : null;
+    const href = webUrl(t.url), img = imgUrl(t.photo);
+    const at = `data-source="deals" data-row="${i}"`;
+    const comps = t.comps_n
+      ? `по <span ${at} data-field="comps_n">${esc(t.comps_n)}</span> аналогам, медиана <span ${at} data-field="comps_median">${money(t.comps_median)}</span>`
+      : 'мало аналогов';
+    const photo = img ? `<img loading="lazy" src="${esc(img)}" alt="${esc(t.title)}">` : 'нет фото';
+    return `<article class="card" id="pk-deal-${esc(t.id)}">
+      ${href ? `<a class="ph" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${photo}</a>` : `<div class="ph">${photo}</div>`}
+      <div>
+        ${href ? `<a class="t" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(t.title)}</a>` : `<span class="t">${esc(t.title)}</span>`}
+        <small>${esc(t.category)}${t.city ? ' · ' + esc(t.city) : ''}${t.condition ? ' · ' + esc(t.condition) : ''}${t.collected ? ' · собрано ' + esc(ago(t.collected)) : ''}</small>
+        <div class="badges">
+          <span class="b ${mc}" title="${esc(FORMULA)}">наценка ${pct(t.margin_pct)}</span>
+          <span class="b" title="${esc(FORMULA)}">маржа от продажи ${pct(sale)}</span>
+          <span class="b ${rc}">${rl}</span>
+          ${t.photo_label ? `<span class="b ${PHOTO[t.photo_label] || ''}">${esc(t.photo_label)}</span>` : ''}
+          <span class="b">${comps}</span>
+        </div>
+        ${why && filter === 'all' ? `<div class="why">не в списке «Интересные»: ${esc(why)}</div>` : ''}
+        ${t.flags ? `<div class="flags">⚑ ${esc(t.flags)}</div>` : ''}
+        ${analogsBlock(t, list)}
+      </div>
+      <div class="side">
+        <b><span ${at} data-field="rec_price_uah">${money(t.rec_price_uah)}</span></b><small>рекомендуемая продажа</small>
+        <small>купить <span ${at} data-field="price_uah">${money(t.price_uah)}</span></small>
+        <small class="m">прибыль <span ${at} data-field="margin_uah">${money(t.margin_uah)}</span></small>
+      </div>
+    </article>`;
+  }
+
+  function draw() {
+    const D = read('deals'), A = read('analogs');
+    const sub = document.getElementById('pk-sub'), list = document.getElementById('pk-list');
+    document.querySelectorAll('.pk [data-f]').forEach((b) => {
+      const on = b.dataset.f === filter;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('.pk [data-s]').forEach((b) => {
+      const on = b.dataset.s === sortBy;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (D.status !== 'ok') {
+      sub.textContent = D.status === 'loading' || !D.status ? 'Загружаю…' : 'Не получилось загрузить: ' + (D.message || D.status);
+      list.innerHTML = '';
+      return;
+    }
+    const byDeal = new Map();
+    if (A.status === 'ok') A.rows.forEach((a, j) => {
+      if (!byDeal.has(a.deal_id)) byDeal.set(a.deal_id, []);
+      byDeal.get(a.deal_id).push({ ...a, row: j });
+    });
+    const cmp = sortBy === 'profit' ? byProfit : byPct;
+    const shown = D.rows.map((t, i) => ({ t, i, why: reason(t) }))
+      .filter(({ why }) => filter === 'all' || !why)
+      .sort((x, y) => cmp(x.t, y.t));
+    const snap = (D.meta.find((m) => m.label === 'Снимок с ПК') || {}).value;
+    const last = [...D.rows.map((t) => t.collected), snap].filter(Boolean).sort().pop();
+    const stale = last && Date.now() - new Date(last) > 12 * 36e5;
+    const passing = D.rows.filter((t) => !reason(t)).length;
+    sub.textContent = `Интересных ${passing} из ${D.rows.length}`
+      + (last ? ` · данные ${dt(last)} (${ago(last)})` : '')
+      + (stale ? ' · данные старше 12 ч: сбор, похоже, остановлен' : '');
+    list.innerHTML = shown.length
+      ? shown.map(({ t, i, why }) => card(t, i, byDeal.get(t.id) || [], why)).join('')
+      : `<div class="empty">${D.rows.length ? 'Под этот фильтр ничего нет' : 'Пока нет позиций: первый сбор ещё не прошёл'}</div>`;
+  }
+
+  document.querySelectorAll('.pk [data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; draw(); }));
+  document.querySelectorAll('.pk [data-s]').forEach((b) => b.addEventListener('click', () => { sortBy = b.dataset.s; draw(); }));
+  document.getElementById('pk-list').addEventListener('toggle', (e) => {   // toggle does not bubble: capture on the list
+    const d = e.target;
+    if (d.tagName === 'DETAILS' && d.dataset.k) { if (d.open) openSet.add(d.dataset.k); else openSet.delete(d.dataset.k); }
+  }, true);
+  dash.onData(draw);
+})();
+</script>
+
+</div>
+<script>
+(() => {
+  const ITER = 300000;   // must equal ITER in build_site.py (the build checks this line)
+  const form = document.getElementById('pk-form');
+  const err = document.getElementById('pk-err');
+  async function unlockWith(pass) {
+    const buf = new Uint8Array(await (await fetch('data.enc', { cache: 'no-store' })).arrayBuffer());
+    if (new TextDecoder().decode(buf.slice(0, 8)) !== 'Salted__') throw new Error('format');
+    const salt = buf.slice(8, 16), ct = buf.slice(16);
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const km = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, 384));
+    const key = await crypto.subtle.importKey('raw', km.slice(0, 32), 'AES-CBC', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: km.slice(32, 48) }, key, ct);
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.textContent = '';
+    try {
+      window.pkUnlock(await unlockWith(document.getElementById('pk-pass').value));
+    } catch (x) {
+      err.textContent = 'Пароль не подходит или данные повреждены.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
